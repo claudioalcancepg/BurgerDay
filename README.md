@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Day Burger - Pedidos</title>
+    <link rel="preload" as="image" href="hamburguer.png">
     <style>
         :root {
             --primary-color: #e50914;
@@ -67,6 +68,9 @@
         .product-image {
             width: 100%;
             height: auto;
+            max-height: none;
+            object-fit: contain;
+            background: #000;
             display: block;
             border-bottom: 2px solid var(--primary-color);
         }
@@ -330,22 +334,22 @@
     <header>
         <h1>Day Burger</h1>
         <p>Faça seu pedido e retire no balcão!</p>
-        <p style="font-size: 0.85rem; color: #ff9800; margin-top: 5px; font-weight: bold;">📅 Retirada: Amanhã (Dia 30) das 19:30h às 20:30h</p>
+        <p style="font-size: 0.85rem; color: #ff9800; margin-top: 5px; font-weight: bold;">📅 Retirada: Hoje (04 Dez) das 19:40h às 20:30h</p>
         <div id="stock-counter" class="stock-badge">🔥 Carregando estoque...</div>
     </header>
 
     <div class="container">
         
-        <!-- Cartão de Vendas Esgotadas (Aparece quando atinge 70) -->
+        <!-- Cartão de Vendas Esgotadas (Aparece quando atinge 50) -->
         <div id="sold-out-message" class="sold-out-box">
             <h2>⛔ PEDIDOS ESGOTADOS!</h2>
-            <p>Atingimos o limite de <b>70 combos</b> para esta edição.</p>
+            <p>Atingimos o limite de <b>50 combos</b> para esta edição.</p>
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 8px;">Agradecemos a preferência! Fique atento para as próximas edições.</p>
         </div>
 
         <!-- Cartão do Produto Único -->
         <div class="card" id="product-card">
-            <img src="hamburguer.png" onerror="this.onerror=null; this.src='clássico burger + batata_be99ba.png';" alt="Combo Dia de Hambúrguer" class="product-image">
+            <img src="hamburguer.png" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null; this.src=encodeURI('clássico burger + batata_be99ba.png');" alt="Combo Dia de Hambúrguer" class="product-image">
             <div class="product-details">
                 <h2 class="product-title">Dia de Hambúrguer</h2>
                 <p class="product-desc">Clássico Burger + Batata + Coca Zero 200ml (Feito na brasa)</p>
@@ -364,7 +368,7 @@
 
         <div class="pickup-badge" id="pickup-info">
             📍 Modalidade Exclusiva: RETIRADA NO LOCAL<br>
-            <small style="font-weight: normal; color: #fff;">📅 Data de Retirada: <b>Amanhã, dia 30</b> (das 19:30h às 20:30h)</small>
+            <small style="font-weight: normal; color: #fff;">📅 Data de Retirada: <b>Hoje, dia 04 de dezembro</b> (das 19:40h às 20:30h)</small>
         </div>
 
         <!-- Formulário do Cliente -->
@@ -382,8 +386,8 @@
             </div>
 
             <div class="form-group">
-                <label>Horário Estimado de Retirada para Amanhã (dia 30, entre 19:30h e 20:30h) *</label>
-                <input type="time" id="horario" min="19:30" max="20:30" value="19:30">
+                <label>Horário Estimado de Retirada para Hoje (04 Dez, entre 19:40h e 20:30h) *</label>
+                <input type="time" id="horario" min="19:40" max="20:30" value="19:40">
             </div>
 
             <div class="form-group">
@@ -427,7 +431,7 @@
     </div>
 
     <script>
-        const LIMITE_PEDIDOS = 70;
+        const LIMITE_PEDIDOS = 50;
         const PRECO_COMBO = 30.00;
         const SEU_NUMERO_WHATSAPP = "5542988150451";
         
@@ -435,7 +439,7 @@
         
         let quantidade = 1;
         let formaPagamentoSelecionada = "Pix";
-        let totalVendidosNuvem = 21; // Mantém a contagem de 21 já efetuados (Restam 49 de 70)
+        let totalVendidosNuvem = 21; // Mantém a contagem de 21 já efetuados (Restam 29 de 50)
 
         async function buscarEstoqueNuvem() {
             try {
@@ -459,7 +463,7 @@
 
             if (restantes <= 0) {
                 document.getElementById('sold-out-message').style.display = 'block';
-                document.getElementById('stock-counter').innerText = '⛔ LOTE ESGOTADO (70/70)';
+                document.getElementById('stock-counter').innerText = '⛔ LOTE ESGOTADO (50/50)';
                 document.getElementById('form-card').style.display = 'none';
                 document.getElementById('product-card').style.opacity = '0.5';
             } else {
@@ -524,7 +528,7 @@
         async function enviarPedido() {
             let restantes = LIMITE_PEDIDOS - totalVendidosNuvem;
             if (restantes <= 0) {
-                alert("Desculpe! Os pedidos se encerraram pois atingimos o limite de 70 combos.");
+                alert("Desculpe! Os pedidos se encerraram pois atingimos o limite de 50 combos.");
                 atualizarInterfaceEstoque();
                 return;
             }
@@ -546,8 +550,8 @@
                 return;
             }
 
-            if (!horario || horario < "19:30" || horario > "20:30") {
-                alert("As retiradas ocorrem exclusivamente entre 19:30h e 20:30h!");
+            if (!horario || horario < "19:40" || horario > "20:30") {
+                alert("As retiradas ocorrem exclusivamente entre 19:40h e 20:30h!");
                 document.getElementById('horario').focus();
                 return;
             }
@@ -562,7 +566,7 @@
             mensagem += `*(Retirada no Local)*\n\n`;
             mensagem += `👤 *Cliente:* ${nome}\n`;
             mensagem += `📞 *Telefone:* ${telefone}\n`;
-            mensagem += `📅 *Data de Retirada:* Amanhã (Dia 30)\n`;
+            mensagem += `📅 *Data de Retirada:* Hoje (04 Dez)\n`;
             mensagem += `⏰ *Horário de Retirada:* ${horario}h\n\n`;
             mensagem += `🛒 *Qtd de Combos:* ${quantidade}x Combo Clássico Burger + Batata + Coca Zero 200ml\n`;
             mensagem += `💰 *Valor Total:* R$ ${total}\n`;
